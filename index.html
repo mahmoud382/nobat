@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نوبت‌یار">
+<title>نوبت‌یار</title>
+<style>
+:root{--a:#185fa5;--bg:#f3f4f6;--card:#fff;--fg:#17191c;--mut:#5f6570;--line:#d9dce1}
+:root[data-type=f]{--a:#a0355f}
+@media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e22;--fg:#eef0f2;--mut:#a3a9b2;--line:#30353c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Vazirmatn,Tahoma,sans-serif}
+#app{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px);display:flex;flex-direction:column;gap:12px}
+h1,h2{margin:0;line-height:1.5}h1{font-size:22px}h2{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:14px}.err{color:#d0453b;margin:0}
+label{display:flex;flex-direction:column;font-size:14px;gap:4px}
+input,select{width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:46px}
+button,a.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;text-align:center;text-decoration:none;cursor:pointer}
+button.pri{background:var(--a);border-color:var(--a);color:#fff}
+.done{opacity:.6}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px)}
+nav button{flex:1;max-width:120px;border:0;padding:8px 2px;font-size:14px}
+nav button[aria-current=page]{color:#fff;background:var(--a)}
+#splash{position:fixed;inset:0;background:var(--a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9}
+#splash b{font-size:40px}
+</style>
+</head>
+<body>
+<div id="splash"><b>نوبت‌یار</b><span>مدیریت نوبت آرایشگاه</span></div>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<script>
+"use strict";
+const KEY='nobatyar-v1', app=document.getElementById('app'), nav=document.getElementById('nav');
+const PRESET={
+ m:{n:'آرایشگاه مردانه',s:[['اصلاح مو',30],['اصلاح ریش',20],['مو و ریش',45],['رنگ مو',60]]},
+ f:{n:'آرایشگاه زنانه',s:[['کوتاهی',45],['رنگ و مش',120],['براشینگ',45],['ناخن',90],['اصلاح صورت',30],['میکاپ',90]]}
+};
+const fresh=()=>({ready:false,type:'m',name:'',phone:'',open:'09:00',close:'21:00',services:[],list:[]});
+let S=fresh(), page='today', step=1, editing=null, day=null, storageOK=true;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){storageOK=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
+
+function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='class')e.className=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!==null&&x!==false));return e}
+const btn=(t,fn,cls)=>h('button',{type:'button',class:cls||'',onclick:fn},t);
+const field=(t,el)=>h('label',{},t,el);
+const card=(...k)=>h('div',{class:'card'},...k);
+const input=(type,value,extra)=>h('input',Object.assign({type,value},extra||{}));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const faDay=s=>new Date(s+'T12:00').toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'});
+const num=n=>Number(n||0).toLocaleString('fa-IR');
+const mins=t=>{const[a,b]=t.split(':');return a*60+ +b};
+const latin=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const days=()=>Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return iso(d)});
+function go(p){page=p;editing=null;render();scrollTo(0,0)}
+
+function render(){
+ document.documentElement.dataset.type=S.type;
+ app.replaceChildren();nav.hidden=!S.ready;
+ if(!storageOK)app.append(card(h('p',{class:'err'},'مرورگر اجازه ذخیره نمیده. اطلاعات بعد از بستن صفحه پاک میشه.')));
+ if(!S.ready)return setup();
+ ({today,form,customers,settings,sub})[page]();
+ nav.replaceChildren(...[['today','نوبت‌ها'],['form','نوبت جدید'],['customers','مشتری‌ها'],['settings','تنظیمات']].map(([p,t])=>{const b=btn(t,()=>go(p));if(p===page)b.setAttribute('aria-current','page');return b}));
+}
+
+function setup(){
+ app.append(h('h1',{},'راه‌اندازی'),h('div',{class:'mut'},'مرحله '+num(step)+' از ۳'));
+ if(step===1){
+  app.append(h('h2',{},'سالنت کدومه؟'),...Object.entries(PRESET).map(([k,p])=>btn(p.n,()=>{S.type=k;S.services=p.s.map(([n,d])=>({n,d,p:0}));step=2;render()},'card')));
+ }else if(step===2){
+  const n=input('text',S.name),p=input('tel',S.phone),o=input('time',S.open),c=input('time',S.close),err=h('p',{class:'err',role:'alert'});
+  app.append(card(field('اسم سالن',n),field('شماره سالن (اختیاری)',p),h('div',{class:'row'},field('شروع کار',o),field('پایان کار',c)),err,
+   btn('ادامه',()=>{if(!n.value.trim())return err.textContent='اسم سالن رو بنویس';if(!o.value||!c.value||mins(c.value)<=mins(o.value))return err.textContent='ساعت کاری درست نیست';Object.assign(S,{name:n.value.trim(),phone:p.value.trim(),open:o.value,close:c.value});step=3;render()},'pri'),btn('برگشت',()=>{step=1;render()})));
+ }else{
+  app.append(h('h2',{},'خدمات و قیمت‌ها'),servicesEditor(),btn('شروع کار',()=>{if(!S.services.length)return alert('حداقل یه خدمت لازمه');S.ready=true;page='today';save();render()},'pri'));
+ }
+}
+
+function servicesEditor(){
+ const box=card();
+ S.services.forEach((s,i)=>{
+  const set=(k,el,f)=>{el.onchange=()=>{s[k]=f(el.value)||s[k];if(k==='p')s.p=f(el.value);if(S.ready)save()};return el};
+  box.append(h('div',{class:'card'},
+   field('خدمت',set('n',input('text',s.n),v=>v.trim())),
+   h('div',{class:'row'},field('مدت (دقیقه)',set('d',input('number',s.d,{min:5,step:5}),v=>Math.max(0,+v))),field('قیمت (تومان)',set('p',input('number',s.p,{min:0,step:10000}),v=>Math.max(0,+v)))),
+   btn('حذف خدمت',()=>{S.services.splice(i,1);if(S.ready)save();render()})));
+ });
+ const n=input('text','',{placeholder:'اسم خدمت جدید'});
+ box.append(h('div',{class:'row'},n,btn('اضافه کن',()=>{if(!n.value.trim())return;S.services.push({n:n.value.trim(),d:30,p:0});if(S.ready)save();render()})));
+ return box;
+}
+
+function today(){
+ day=day||iso(new Date());
+ const sel=h('select',{'aria-label':'روز'},[...new Set([...days(),...S.list.map(a=>a.day)])].sort().map(d=>h('option',{value:d},faDay(d))));
+ sel.value=day;sel.onchange=()=>{day=sel.value;render()};
+ const items=S.list.filter(a=>a.day===day).sort((a,b)=>a.time.localeCompare(b.time));
+ const income=items.filter(a=>a.done).reduce((t,a)=>t+a.price,0);
+ app.append(h('h1',{},S.name),sel,h('div',{class:'row'},card(h('span',{class:'mut'},'نوبت‌های روز'),h('h2',{},num(items.length))),card(h('span',{class:'mut'},'درآمد انجام‌شده'),h('h2',{},num(income)+' تومان'))));
+ if(!items.length)app.append(card(h('p',{},'این روز نوبتی نداره.'),btn('ثبت نوبت',()=>go('form'),'pri')));
+ items.forEach(a=>{
+  const msg=a.name+' عزیز، یادآوری نوبت '+a.service+' در '+S.name+'، '+faDay(a.day)+' ساعت '+a.time+(S.phone?' | '+S.phone:'');
+  const sep=/iPhone|iPad/.test(navigator.userAgent)?'&':'?';
+  const el=card(h('h2',{},a.time+' · '+a.name),h('span',{class:'mut'},a.service+' · '+num(a.price)+' تومان · '+a.mobile),
+   h('div',{class:'row'},h('a',{class:'btn',href:'sms:'+a.mobile+sep+'body='+encodeURIComponent(msg)},'پیامک'),h('a',{class:'btn',href:'tel:'+a.mobile},'تماس'),btn(a.done?'برگردون':'انجام شد',()=>{a.done=!a.done;save();render()},a.done?'':'pri')),
+   h('div',{class:'row'},btn('ویرایش',()=>{editing=a.id;page='form';render()}),btn('لغو نوبت',()=>{if(confirm('نوبت '+a.name+' لغو بشه؟')){S.list=S.list.filter(x=>x.id!==a.id);save();render()}})));
+  if(a.done)el.classList.add('done');
+  app.append(el);
+ });
+}
+
+function form(){
+ const a=S.list.find(x=>x.id===editing);
+ const name=input('text',a?a.name:''),mobile=input('tel',a?a.mobile:''),time=input('time',a?a.time:S.open),err=h('p',{class:'err',role:'alert'});
+ const names=S.services.map(s=>s.n);if(a&&!names.includes(a.service))names.push(a.service);
+ const service=h('select',{},names.map(n=>h('option',{value:n},n)));if(a)service.value=a.service;
+ const date=h('select',{},[...new Set([...days(),a?a.day:iso(new Date())])].sort().map(d=>h('option',{value:d},faDay(d))));date.value=a?a.day:(day||iso(new Date()));
+ app.append(h('h1',{},a?'ویرایش نوبت':'نوبت جدید'),card(field('اسم مشتری',name),field('موبایل',mobile),field('خدمت',service),field('روز',date),field('ساعت',time),err,
+  btn('ذخیره نوبت',()=>{
+   const m=latin(mobile.value).replace(/[\s-]/g,'');
+   if(!name.value.trim())return err.textContent='اسم مشتری رو بنویس';
+   if(!/^09\d{9}$/.test(m))return err.textContent='موبایل باید ۱۱ رقم باشه و با ۰۹ شروع بشه';
+   const sv=S.services.find(s=>s.n===service.value)||{d:a.dur,p:a.price};
+   if(!time.value)return err.textContent='ساعت رو انتخاب کن';
+   const start=mins(time.value),end=start+sv.d;
+   if(start<mins(S.open)||end>mins(S.close))return err.textContent='این نوبت بیرون از ساعت کاریه';
+   const clash=S.list.find(x=>x.id!==editing&&x.day===date.value&&start<mins(x.time)+x.dur&&end>mins(x.time));
+   if(clash)return err.textContent='تداخل داره با نوبت '+clash.name+' ساعت '+clash.time;
+   const same=a&&a.service===service.value;
+   const rec={id:a?a.id:Date.now(),name:name.value.trim(),mobile:m,service:service.value,day:date.value,time:time.value,dur:same?a.dur:sv.d,price:same?a.price:sv.p,done:a?a.done:false};
+   if(a)Object.assign(a,rec);else S.list.push(rec);
+   day=rec.day;save();go('today');
+  },'pri')));
+}
+
+function customers(){
+ const map={};S.list.forEach(a=>{const c=map[a.mobile]||(map[a.mobile]={name:a.name,mobile:a.mobile,n:0,sum:0});c.name=a.name;c.n++;if(a.done)c.sum+=a.price});
+ const q=input('search','',{placeholder:'جستجوی اسم یا شماره'}),box=h('div',{class:'card'});
+ const show=()=>{const l=Object.values(map).filter(c=>(c.name+c.mobile).includes(latin(q.value)));box.replaceChildren(...(l.length?l.map(c=>h('div',{},h('h2',{},c.name),h('span',{class:'mut'},c.mobile+' · '+num(c.n)+' نوبت · '+num(c.sum)+' تومان'))):[h('p',{},'مشتری‌ای پیدا نشد.')]))};
+ q.oninput=show;app.append(h('h1',{},'مشتری‌ها'),q,box);show();
+}
+
+function settings(){
+ const bind=(k,el)=>{el.onchange=()=>{const v=el.value.trim();const o=k==='open'?v:S.open,c=k==='close'?v:S.close;if((k!=='phone'&&!v)||mins(c)<=mins(o)){el.value=S[k];return}S[k]=v;save()};return el};
+ const file=input('file','',{accept:'.json,application/json'});
+ file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.list)||!Array.isArray(d.services)||!PRESET[d.type])throw 0;if(confirm('اطلاعات فعلی با فایل پشتیبان عوض بشه؟')){S=Object.assign(fresh(),d);save();go('today')}}catch(e){alert('این فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
+ app.append(h('h1',{},'تنظیمات'),
+  card(h('span',{class:'mut'},PRESET[S.type].n),field('اسم سالن',bind('name',input('text',S.name))),field('شماره سالن',bind('phone',input('tel',S.phone))),h('div',{class:'row'},field('شروع کار',bind('open',input('time',S.open))),field('پایان کار',bind('close',input('time',S.close))))),
+  h('h2',{},'خدمات و قیمت‌ها'),servicesEditor(),
+  card(h('h2',{},'اشتراک'),btn('مشاهده طرح‌ها',()=>go('sub'),'pri')),
+  card(h('h2',{},'پشتیبان‌گیری'),btn('گرفتن فایل پشتیبان',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));h('a',{href:u,download:'nobatyar-backup.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)}),field('بازیابی از فایل',file)),
+  btn('پاک کردن همه و شروع دوباره',()=>{if(confirm('همه نوبت‌ها و تنظیمات پاک بشه؟')){S=fresh();step=1;save();render()}}));
+}
+
+function sub(){
+ const note=h('p',{class:'mut',role:'status'});
+ app.append(h('h1',{},'اشتراک'),...[['ماهانه',150000],['سالانه',1500000]].map(([n,p])=>card(h('h2',{},'طرح '+n),h('span',{},num(p)+' تومان'),btn('خرید',()=>{note.textContent='درگاه پرداخت هنوز وصل نیست و پولی کم نمیشه.'},'pri'))),note,btn('برگشت',()=>go('settings')));
+}
+
+render();
+setTimeout(()=>document.getElementById('splash').remove(),1400);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
