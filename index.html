@@ -6,31 +6,98 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نوبت‌یار">
 <title>نوبت‌یار</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
-:root{--a:#185fa5;--bg:#f3f4f6;--card:#fff;--fg:#17191c;--mut:#5f6570;--line:#d9dce1}
-:root[data-type=f]{--a:#a0355f}
-@media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e22;--fg:#eef0f2;--mut:#a3a9b2;--line:#30353c;color-scheme:dark}}
-*{box-sizing:border-box}
+:root{--a:#2563eb;--a2:#06b6d4;--bg:#f2f4fb;--card:#fff;--fg:#141a2b;--mut:#697089;--line:#e3e7f2;--soft:#eaf1ff;--sh:0 8px 24px rgba(30,45,90,.09)}
+:root[data-type=f]{--a:#db2777;--a2:#8b5cf6;--soft:#fdecf5;--bg:#faf3f8}
+@media (prefers-color-scheme:dark){:root,:root[data-type=f]{--bg:#0e111a;--card:#181d2a;--fg:#eef1fa;--mut:#9aa3bd;--line:#2a3144;--soft:#222a3d;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Vazirmatn,Tahoma,sans-serif}
-#app{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px);display:flex;flex-direction:column;gap:12px}
-h1,h2{margin:0;line-height:1.5}h1{font-size:22px}h2{font-size:17px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:0}
-.mut{color:var(--mut);font-size:14px}.err{color:#d0453b;margin:0}
-label{display:flex;flex-direction:column;font-size:14px;gap:4px}
-input,select{width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:46px}
-button,a.btn{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;text-align:center;text-decoration:none;cursor:pointer}
-button.pri{background:var(--a);border-color:var(--a);color:#fff}
+#app{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px);display:flex;flex-direction:column;gap:14px}
+#app>*{animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(8px);opacity:.4}}
+h1,h2{margin:0;line-height:1.5}h1{font-size:24px;font-weight:800}h2{font-size:17px;font-weight:600}
+.hero{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--sh)}
+.hero span{opacity:.9;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.card .card{box-shadow:none;background:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:14px}.err{color:#e5484d;margin:0}
+.stat h2{font-size:22px;color:var(--a);font-weight:800}
+.head{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;flex:none;border-radius:16px;background:var(--soft);color:var(--a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.time{margin-inline-start:auto;background:var(--soft);color:var(--a);border-radius:99px;padding:4px 14px;font-weight:600}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input,select{width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:50px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+button,a.btn{font:inherit;color:var(--fg);background:var(--soft);border:0;border-radius:14px;padding:10px 12px;min-height:46px;text-align:center;text-decoration:none;cursor:pointer;transition:transform .1s}
+button:active,a.btn:active{transform:scale(.96)}
+button.pri{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font-weight:600}
+button.choice{display:flex;align-items:center;gap:16px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px;box-shadow:var(--sh);font-weight:600;font-size:18px}
 .done{opacity:.6}
-nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px)}
-nav button{flex:1;max-width:120px;border:0;padding:8px 2px;font-size:14px}
-nav button[aria-current=page]{color:#fff;background:var(--a)}
-#splash{position:fixed;inset:0;background:var(--a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9}
-#splash b{font-size:40px}
+nav{position:fixed;inset:auto 12px calc(env(safe-area-inset-bottom) + 10px);max-width:456px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;gap:4px;padding:6px}
+nav[hidden]{display:none}
+nav button{flex:1;background:none;padding:6px 2px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button[aria-current=page]{color:var(--a);background:var(--soft);font-weight:600}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#2563eb,#8b5cf6 60%,#db2777);color:#fff;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;z-index:9}
+#splash b{font-size:42px;font-weight:800}
+#splash svg{width:96px;height:96px;stroke-width:1.4;animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(.4) rotate(-20deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* men: charcoal, brass, sharp corners, barber stripes */
+:root[data-type=m]{--a:#8a5a12;--a2:#a8741f;--bg:#eeece7;--card:#fbfaf7;--fg:#1d1b18;--mut:#6b655b;--line:#d8d2c5;--soft:#efe6d3}
+[data-type=m] .hero,[data-type=m] #splash{background:#1c1b19;color:#f4ead6}
+[data-type=m] .hero{border-radius:10px;position:relative;overflow:hidden;padding-bottom:28px}
+[data-type=m] .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(120deg,#b3362c 0 12px,#f4ead6 12px 24px,#24497a 24px 36px,#f4ead6 36px 48px)}
+[data-type=m] :is(.card,input,select,button,a.btn,nav,.av,.time){border-radius:8px}
+/* women: rose and plum, soft round shapes */
+:root[data-type=f]{--a:#c0266f;--a2:#8b3fc4}
+[data-type=f] .hero{border-radius:8px 36px 36px 36px;background:radial-gradient(circle at 8% 15%,rgba(255,255,255,.28) 0 46px,transparent 47px),radial-gradient(circle at 24% 110%,rgba(255,255,255,.18) 0 60px,transparent 61px),linear-gradient(135deg,#db2777,#8b3fc4)}
+[data-type=f] #splash{background:linear-gradient(160deg,#f472b6,#c0266f 55%,#6d28a8)}
+[data-type=f] .card{border-radius:28px}
+[data-type=f] :is(button,a.btn,input,select,.time,nav){border-radius:99px}
+[data-type=f] button.choice{border-radius:28px}
+[data-type=f] .av{border-radius:50%}
+@media (prefers-color-scheme:dark){
+:root[data-type=m]{--a:#d9a441;--a2:#c08a2c;--bg:#11100e;--card:#1b1a17;--fg:#f3ede0;--mut:#a89f8d;--line:#35312a;--soft:#2b261c}
+[data-type=m] button.pri{color:#1c1b19}
+:root[data-type=f]{--a:#f472b6;--a2:#a855f7;--bg:#160e15;--card:#231723;--fg:#fbeef7;--mut:#b99bb2;--line:#3d2a3b;--soft:#362236}
+[data-type=f] button.pri{color:#1f0a18}
+}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;font-size:13px}
+button.tile svg{width:34px;height:34px;stroke-width:1.5;color:var(--a)}
+[data-type=f] button.tile{border-radius:24px}
+button.tile[aria-pressed=true]{background:var(--a);color:var(--card)}
+button.tile[aria-pressed=true] svg{color:var(--card)}
+button.choice.cm{background:#1c1b19;color:#f4ead6;border-color:#a8741f;border-radius:8px}
+button.choice.cf{background:linear-gradient(135deg,#db2777,#8b3fc4);color:#fff;border:0;border-radius:32px}
+.choice .av{background:#fff}
+
+#splash{overflow:hidden;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#splash>*{position:relative;z-index:1;animation:rise .7s ease-out both}
+#splash svg{width:76px;height:76px;padding:28px;box-sizing:content-box;border:2px solid currentColor;border-radius:50%;margin-bottom:12px;animation:pop .8s cubic-bezier(.2,1.6,.4,1) both}
+#splash b{animation-delay:.3s}
+#splash span{animation-delay:.5s;opacity:.9}
+#splash .bar{width:160px;height:5px;border-radius:9px;margin-top:28px;background:linear-gradient(currentColor,currentColor) right/0 100% no-repeat rgba(255,255,255,.22);animation:fill 1.7s .4s ease-in-out forwards}
+#splash::before,#splash::after{content:"";position:absolute}
+[data-type=m] #splash svg{color:#d9a441}
+[data-type=m] #splash::before,[data-type=m] #splash::after{left:0;right:0;height:22px;background:repeating-linear-gradient(120deg,#b3362c 0 18px,#f4ead6 18px 36px,#24497a 36px 54px,#f4ead6 54px 72px);background-size:200% 100%;animation:pole 3s linear infinite}
+#splash::before{top:0}#splash::after{bottom:0}
+:root:not([data-type=m]) #splash::before,:root:not([data-type=m]) #splash::after{width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.14);animation:float 2.4s ease-in-out infinite alternate}
+:root:not([data-type=m]) #splash::before{top:-80px;right:-80px}
+:root:not([data-type=m]) #splash::after{top:auto;bottom:-90px;left:-70px}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+@keyframes fill{to{background-size:100% 100%}}
+@keyframes pole{to{background-position:166px 0}}
+@keyframes float{to{transform:scale(1.25)}}
 </style>
 </head>
 <body>
-<div id="splash"><b>نوبت‌یار</b><span>مدیریت نوبت آرایشگاه</span></div>
+<div id="splash"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M14.5 14.5 20 20M8.5 8.5 12 12"/></svg><b>نوبت‌یار</b><span>مدیریت نوبت آرایشگاه</span><i class="bar"></i></div>
 <main id="app"></main>
 <nav id="nav" hidden></nav>
 <script>
@@ -38,7 +105,7 @@ nav button[aria-current=page]{color:#fff;background:var(--a)}
 const KEY='nobatyar-v1', app=document.getElementById('app'), nav=document.getElementById('nav');
 const PRESET={
  m:{n:'آرایشگاه مردانه',s:[['اصلاح مو',30],['اصلاح ریش',20],['مو و ریش',45],['رنگ مو',60]]},
- f:{n:'آرایشگاه زنانه',s:[['کوتاهی',45],['رنگ و مش',120],['براشینگ',45],['ناخن',90],['اصلاح صورت',30],['میکاپ',90]]}
+ f:{n:'آرایشگاه زنانه',s:[['کوتاهی',45],['رنگ و مش',120],['براشینگ',45],['کاشت ناخن',90],['اپلاسیون',45],['اصلاح صورت',30],['میکاپ',90]]}
 };
 const fresh=()=>({ready:false,type:'m',name:'',phone:'',open:'09:00',close:'21:00',services:[],list:[]});
 let S=fresh(), page='today', step=1, editing=null, day=null, storageOK=true;
@@ -46,7 +113,7 @@ try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catc
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
 
 function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='class')e.className=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!==null&&x!==false));return e}
-const btn=(t,fn,cls)=>h('button',{type:'button',class:cls||'',onclick:fn},t);
+const btn=(t,fn,cls)=>h('button',{type:'button',class:cls||'',onclick:fn},...[].concat(t));
 const field=(t,el)=>h('label',{},t,el);
 const card=(...k)=>h('div',{class:'card'},...k);
 const input=(type,value,extra)=>h('input',Object.assign({type,value},extra||{}));
@@ -56,21 +123,36 @@ const num=n=>Number(n||0).toLocaleString('fa-IR');
 const mins=t=>{const[a,b]=t.split(':');return a*60+ +b};
 const latin=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 const days=()=>Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return iso(d)});
+const ICON={today:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',form:'M12 5v14M5 12h14',customers:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'};
+function icon(k){const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[k]);s.append(p);return s}
+const SVC=[
+ ['ناخن|مانیکور|پدیکور','M10 3h4v7h-4zM9 10h6M8 13a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM8 16h8'],
+ ['اپلاسیون|وکس','M5 19C5 10 11 4 20 4c0 9-6 15-15 15zM3 21 14 10M10 14h5M10 14V9'],
+ ['رنگ|مش|دکلره','M12 3s6 7 6 11.5a6 6 0 0 1-12 0C6 10 12 3 12 3zM9 15a3 3 0 0 0 3 3'],
+ ['براشینگ|سشوار|شینیون','M3 8a5 5 0 0 1 5-4l13 2v5l-13 2a5 5 0 0 1-5-5zM8 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9 13l2 8h3l-1.5-8.5'],
+ ['مو و ریش','M5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6.5 6.5 20 18M6.5 17.5 20 6M13 21c2 1 5 0 6-2'],
+ ['ریش|سبیل','M12 10c-2-3-5-2-6 0s-2 3-4 2c1 4 6 5 10 1 4 4 9 3 10-1-2 1-3 0-4-2s-4-3-6 0M7 17c2 5 8 5 10 0'],
+ ['میکاپ|آرایش|عروس','M9 21h6v-8H9zM10 13V8l4-4v9M8 21h8'],
+ ['صورت|پاکسازی|ابرو|فیشیال','M12 21a8 9 0 1 0 0-18 8 9 0 0 0 0 18M8 10h2M14 10h2M9 15c2 2 4 2 6 0'],
+ ['کوتاه|اصلاح|مو','M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8 7l9 14M16 7 7 21']
+];
+function svcIcon(name){const hit=SVC.find(([k])=>new RegExp(k).test(name));const e=icon('form');e.firstChild.setAttribute('d',hit?hit[1]:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z');return e}
+const hero=(t,sub)=>h('header',{class:'hero'},h('h1',{},t),sub?h('span',{},sub):null);
 function go(p){page=p;editing=null;render();scrollTo(0,0)}
 
 function render(){
- document.documentElement.dataset.type=S.type;
+ document.documentElement.dataset.type=(S.ready||step>1)?S.type:'';
  app.replaceChildren();nav.hidden=!S.ready;
  if(!storageOK)app.append(card(h('p',{class:'err'},'مرورگر اجازه ذخیره نمیده. اطلاعات بعد از بستن صفحه پاک میشه.')));
  if(!S.ready)return setup();
  ({today,form,customers,settings,sub})[page]();
- nav.replaceChildren(...[['today','نوبت‌ها'],['form','نوبت جدید'],['customers','مشتری‌ها'],['settings','تنظیمات']].map(([p,t])=>{const b=btn(t,()=>go(p));if(p===page)b.setAttribute('aria-current','page');return b}));
+ nav.replaceChildren(...[['today','نوبت‌ها'],['form','نوبت جدید'],['customers','مشتری‌ها'],['settings','تنظیمات']].map(([p,t])=>{const b=btn(t,()=>go(p));b.prepend(icon(p));if(p===page)b.setAttribute('aria-current','page');return b}));
 }
 
 function setup(){
- app.append(h('h1',{},'راه‌اندازی'),h('div',{class:'mut'},'مرحله '+num(step)+' از ۳'));
+ app.append(hero('راه‌اندازی','مرحله '+num(step)+' از ۳'));
  if(step===1){
-  app.append(h('h2',{},'سالنت کدومه؟'),...Object.entries(PRESET).map(([k,p])=>btn(p.n,()=>{S.type=k;S.services=p.s.map(([n,d])=>({n,d,p:0}));step=2;render()},'card')));
+  app.append(h('h2',{},'سالنت کدومه؟'),...Object.entries(PRESET).map(([k,p])=>btn([h('span',{class:'av'},k==='m'?'✂️':'💇‍♀️'),p.n],()=>{S.type=k;S.services=p.s.map(([n,d])=>({n,d,p:0}));step=2;render()},'choice '+(k==='m'?'cm':'cf'))));
  }else if(step===2){
   const n=input('text',S.name),p=input('tel',S.phone),o=input('time',S.open),c=input('time',S.close),err=h('p',{class:'err',role:'alert'});
   app.append(card(field('اسم سالن',n),field('شماره سالن (اختیاری)',p),h('div',{class:'row'},field('شروع کار',o),field('پایان کار',c)),err,
@@ -84,11 +166,13 @@ function servicesEditor(){
  const box=card();
  S.services.forEach((s,i)=>{
   const set=(k,el,f)=>{el.onchange=()=>{s[k]=f(el.value)||s[k];if(k==='p')s.p=f(el.value);if(S.ready)save()};return el};
-  box.append(h('div',{class:'card'},
+  box.append(h('div',{class:'card'},h('span',{class:'av'},svcIcon(s.n)),
    field('خدمت',set('n',input('text',s.n),v=>v.trim())),
    h('div',{class:'row'},field('مدت (دقیقه)',set('d',input('number',s.d,{min:5,step:5}),v=>Math.max(0,+v))),field('قیمت (تومان)',set('p',input('number',s.p,{min:0,step:10000}),v=>Math.max(0,+v)))),
    btn('حذف خدمت',()=>{S.services.splice(i,1);if(S.ready)save();render()})));
  });
+ const rest=PRESET[S.type].s.filter(([n])=>!S.services.some(s=>s.n===n));
+ if(rest.length)box.append(h('div',{class:'mut'},'خدمات پیشنهادی (برای اضافه کردن بزن)'),h('div',{class:'tiles'},rest.map(([n,d])=>btn([svcIcon(n),h('span',{},n)],()=>{S.services.push({n,d,p:0});if(S.ready)save();render()},'tile'))));
  const n=input('text','',{placeholder:'اسم خدمت جدید'});
  box.append(h('div',{class:'row'},n,btn('اضافه کن',()=>{if(!n.value.trim())return;S.services.push({n:n.value.trim(),d:30,p:0});if(S.ready)save();render()})));
  return box;
@@ -100,12 +184,12 @@ function today(){
  sel.value=day;sel.onchange=()=>{day=sel.value;render()};
  const items=S.list.filter(a=>a.day===day).sort((a,b)=>a.time.localeCompare(b.time));
  const income=items.filter(a=>a.done).reduce((t,a)=>t+a.price,0);
- app.append(h('h1',{},S.name),sel,h('div',{class:'row'},card(h('span',{class:'mut'},'نوبت‌های روز'),h('h2',{},num(items.length))),card(h('span',{class:'mut'},'درآمد انجام‌شده'),h('h2',{},num(income)+' تومان'))));
+ app.append(hero(S.name,faDay(day)),sel,h('div',{class:'row stat'},card(h('span',{class:'mut'},'نوبت‌های روز'),h('h2',{},num(items.length))),card(h('span',{class:'mut'},'درآمد انجام‌شده'),h('h2',{},num(income)+' تومان'))));
  if(!items.length)app.append(card(h('p',{},'این روز نوبتی نداره.'),btn('ثبت نوبت',()=>go('form'),'pri')));
  items.forEach(a=>{
   const msg=a.name+' عزیز، یادآوری نوبت '+a.service+' در '+S.name+'، '+faDay(a.day)+' ساعت '+a.time+(S.phone?' | '+S.phone:'');
   const sep=/iPhone|iPad/.test(navigator.userAgent)?'&':'?';
-  const el=card(h('h2',{},a.time+' · '+a.name),h('span',{class:'mut'},a.service+' · '+num(a.price)+' تومان · '+a.mobile),
+  const el=card(h('div',{class:'head'},h('span',{class:'av'},svcIcon(a.service)),h('h2',{},a.name),h('span',{class:'time'},a.time)),h('span',{class:'mut'},a.service+' · '+num(a.price)+' تومان · '+a.mobile),
    h('div',{class:'row'},h('a',{class:'btn',href:'sms:'+a.mobile+sep+'body='+encodeURIComponent(msg)},'پیامک'),h('a',{class:'btn',href:'tel:'+a.mobile},'تماس'),btn(a.done?'برگردون':'انجام شد',()=>{a.done=!a.done;save();render()},a.done?'':'pri')),
    h('div',{class:'row'},btn('ویرایش',()=>{editing=a.id;page='form';render()}),btn('لغو نوبت',()=>{if(confirm('نوبت '+a.name+' لغو بشه؟')){S.list=S.list.filter(x=>x.id!==a.id);save();render()}})));
   if(a.done)el.classList.add('done');
@@ -117,9 +201,10 @@ function form(){
  const a=S.list.find(x=>x.id===editing);
  const name=input('text',a?a.name:''),mobile=input('tel',a?a.mobile:''),time=input('time',a?a.time:S.open),err=h('p',{class:'err',role:'alert'});
  const names=S.services.map(s=>s.n);if(a&&!names.includes(a.service))names.push(a.service);
- const service=h('select',{},names.map(n=>h('option',{value:n},n)));if(a)service.value=a.service;
+ const service={value:a?a.service:names[0]||''};
+ const tiles=h('div',{class:'tiles',role:'group','aria-label':'خدمت'},names.map(n=>{const b=btn([svcIcon(n),h('span',{},n)],()=>{service.value=n;[...tiles.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))},'tile');b.setAttribute('aria-pressed',String(n===service.value));return b}));
  const date=h('select',{},[...new Set([...days(),a?a.day:iso(new Date())])].sort().map(d=>h('option',{value:d},faDay(d))));date.value=a?a.day:(day||iso(new Date()));
- app.append(h('h1',{},a?'ویرایش نوبت':'نوبت جدید'),card(field('اسم مشتری',name),field('موبایل',mobile),field('خدمت',service),field('روز',date),field('ساعت',time),err,
+ app.append(hero(a?'ویرایش نوبت':'نوبت جدید'),card(field('اسم مشتری',name),field('موبایل',mobile),h('div',{class:'mut'},'خدمت'),tiles,field('روز',date),field('ساعت',time),err,
   btn('ذخیره نوبت',()=>{
    const m=latin(mobile.value).replace(/[\s-]/g,'');
    if(!name.value.trim())return err.textContent='اسم مشتری رو بنویس';
@@ -141,28 +226,28 @@ function customers(){
  const map={};S.list.forEach(a=>{const c=map[a.mobile]||(map[a.mobile]={name:a.name,mobile:a.mobile,n:0,sum:0});c.name=a.name;c.n++;if(a.done)c.sum+=a.price});
  const q=input('search','',{placeholder:'جستجوی اسم یا شماره'}),box=h('div',{class:'card'});
  const show=()=>{const l=Object.values(map).filter(c=>(c.name+c.mobile).includes(latin(q.value)));box.replaceChildren(...(l.length?l.map(c=>h('div',{},h('h2',{},c.name),h('span',{class:'mut'},c.mobile+' · '+num(c.n)+' نوبت · '+num(c.sum)+' تومان'))):[h('p',{},'مشتری‌ای پیدا نشد.')]))};
- q.oninput=show;app.append(h('h1',{},'مشتری‌ها'),q,box);show();
+ q.oninput=show;app.append(hero('مشتری‌ها'),q,box);show();
 }
 
 function settings(){
  const bind=(k,el)=>{el.onchange=()=>{const v=el.value.trim();const o=k==='open'?v:S.open,c=k==='close'?v:S.close;if((k!=='phone'&&!v)||mins(c)<=mins(o)){el.value=S[k];return}S[k]=v;save()};return el};
  const file=input('file','',{accept:'.json,application/json'});
  file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.list)||!Array.isArray(d.services)||!PRESET[d.type])throw 0;if(confirm('اطلاعات فعلی با فایل پشتیبان عوض بشه؟')){S=Object.assign(fresh(),d);save();go('today')}}catch(e){alert('این فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
- app.append(h('h1',{},'تنظیمات'),
+ app.append(hero('تنظیمات',S.name),
   card(h('span',{class:'mut'},PRESET[S.type].n),field('اسم سالن',bind('name',input('text',S.name))),field('شماره سالن',bind('phone',input('tel',S.phone))),h('div',{class:'row'},field('شروع کار',bind('open',input('time',S.open))),field('پایان کار',bind('close',input('time',S.close))))),
   h('h2',{},'خدمات و قیمت‌ها'),servicesEditor(),
   card(h('h2',{},'اشتراک'),btn('مشاهده طرح‌ها',()=>go('sub'),'pri')),
   card(h('h2',{},'پشتیبان‌گیری'),btn('گرفتن فایل پشتیبان',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));h('a',{href:u,download:'nobatyar-backup.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)}),field('بازیابی از فایل',file)),
-  btn('پاک کردن همه و شروع دوباره',()=>{if(confirm('همه نوبت‌ها و تنظیمات پاک بشه؟')){S=fresh();step=1;save();render()}}));
+  btn('پاک کردن همه و شروع دوباره',()=>{if(confirm('همه نوبت‌ها و تنظیمات پاک بشه؟')){S=fresh();step=1;page='today';save();render()}}));
 }
 
 function sub(){
  const note=h('p',{class:'mut',role:'status'});
- app.append(h('h1',{},'اشتراک'),...[['ماهانه',150000],['سالانه',1500000]].map(([n,p])=>card(h('h2',{},'طرح '+n),h('span',{},num(p)+' تومان'),btn('خرید',()=>{note.textContent='درگاه پرداخت هنوز وصل نیست و پولی کم نمیشه.'},'pri'))),note,btn('برگشت',()=>go('settings')));
+ app.append(hero('اشتراک','طرح مناسب سالنت رو انتخاب کن'),...[['ماهانه',150000],['سالانه',1500000]].map(([n,p])=>card(h('h2',{},'طرح '+n),h('span',{},num(p)+' تومان'),btn('خرید',()=>{note.textContent='درگاه پرداخت هنوز وصل نیست و پولی کم نمیشه.'},'pri'))),note,btn('برگشت',()=>go('settings')));
 }
 
 render();
-setTimeout(()=>document.getElementById('splash').remove(),1400);
+const sp=document.getElementById('splash');setTimeout(()=>sp.classList.add('out'),2200);setTimeout(()=>sp.remove(),2600);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
